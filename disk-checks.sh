@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Burn-in test for used SAS disks. Run as root, inside tmux.
-#   ./disk-burnin.sh check  sdf [sdg ...]   # SMART report only (non-destructive)
-#   ./disk-burnin.sh single sdf [sdg ...]   # DESTRUCTIVE: 1 random write+verify pass
-#   ./disk-burnin.sh full   sdf [sdg ...]   # DESTRUCTIVE: 4 pattern write+verify passes
+#   ./disk-checks.sh check  sdf [sdg ...]   # SMART report only (non-destructive)
+#   ./disk-checks.sh single sdf [sdg ...]   # DESTRUCTIVE: 1 random write+verify pass
+#   ./disk-checks.sh full   sdf [sdg ...]   # DESTRUCTIVE: 4 pattern write+verify passes
 #
-#   ./disk-burnin.sh test-notify            # send a test alert and exit
+#   ./disk-checks.sh test-notify            # send a test alert and exit
 #
 # Optional flags (after the disks):
 #   --notify-all   also send an alert after each step, for each disk (needs NTFY_URL)
@@ -150,7 +150,7 @@ for arg in "$@"; do
   # Lock before anything is wiped. Child processes inherit the lock, so it is held
   # until the last of them has exited.
   fd=$((20 + ${#DISKS[@]}))
-  eval "exec $fd> \"/run/lock/disk-burnin-\$s.lock\"" || abort "could not create a lock for $d"
+  eval "exec $fd> \"/run/lock/disk-checks-\$s.lock\"" || abort "could not create a lock for $d"
   flock -n "$fd" || abort "$d is already being tested by another run"
 
   [ "$MODE" = check ] || check_unused "$d" "$name" "$s" "$wwn"
